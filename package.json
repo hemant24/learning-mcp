@@ -1,0 +1,18 @@
+{
+  "name": "learning-mcp",
+  "version": "1.0.0",
+  "description": "MCP learning server — demonstrates Tools, Resources, Prompts, Elicitation, Notifications, and MCP Apps",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.7.3",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "zod": "^3.25.0"
+  }
+}

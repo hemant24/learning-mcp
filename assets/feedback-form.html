@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feedback</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #f0f4ff 0%, #f9f0ff 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 2rem 2.25rem;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 8px 32px rgba(79, 70, 229, 0.1);
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      color: #111827;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: #6b7280;
+      margin-bottom: 1.75rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #374151;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── Star Rating ── */
+    .stars {
+      display: flex;
+      flex-direction: row-reverse; /* renders 5→1 visually left→right */
+      justify-content: flex-end;
+      margin-bottom: 1.5rem;
+      gap: 2px;
+    }
+
+    .stars input { display: none; }
+
+    .stars label {
+      font-size: 2.4rem;
+      color: #d1d5db;
+      cursor: pointer;
+      transition: color 0.12s, transform 0.1s;
+      line-height: 1;
+    }
+
+    /* highlight selected star and all stars to its left */
+    .stars input:checked ~ label,
+    .stars label:hover,
+    .stars label:hover ~ label {
+      color: #f59e0b;
+    }
+
+    .stars label:hover {
+      transform: scale(1.15);
+    }
+
+    /* ── Comment ── */
+    textarea {
+      width: 100%;
+      min-height: 88px;
+      padding: 0.65rem 0.85rem;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: #111827;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      margin-bottom: 1.5rem;
+    }
+
+    textarea:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    textarea::placeholder { color: #9ca3af; }
+
+    /* ── Submit Button ── */
+    button[type="submit"] {
+      width: 100%;
+      padding: 0.8rem;
+      background: #4f46e5;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      letter-spacing: 0.01em;
+    }
+
+    button[type="submit"]:hover { background: #4338ca; }
+    button[type="submit"]:active { transform: scale(0.98); }
+
+    /* ── Thank You Screen ── */
+    #thankyou {
+      display: none;
+      text-align: center;
+      padding: 0.5rem 0;
+    }
+
+    .ty-icon {
+      font-size: 3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    #thankyou h3 {
+      font-size: 1.25rem;
+      color: #111827;
+      margin-bottom: 0.4rem;
+    }
+
+    #thankyou .ty-rating {
+      font-size: 1.5rem;
+      color: #f59e0b;
+      margin: 0.5rem 0;
+      letter-spacing: 2px;
+    }
+
+    #thankyou p {
+      font-size: 0.875rem;
+      color: #6b7280;
+      margin-top: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+
+    <form id="feedback-form">
+      <h2>How was your experience?</h2>
+      <p class="subtitle">Your feedback helps us improve.</p>
+
+      <span class="field-label">Rating</span>
+      <div class="stars" role="group" aria-label="Star rating">
+        <input type="radio" id="s5" name="rating" value="5" />
+        <label for="s5" title="5 – Excellent">&#9733;</label>
+        <input type="radio" id="s4" name="rating" value="4" />
+        <label for="s4" title="4 – Good">&#9733;</label>
+        <input type="radio" id="s3" name="rating" value="3" />
+        <label for="s3" title="3 – Okay">&#9733;</label>
+        <input type="radio" id="s2" name="rating" value="2" />
+        <label for="s2" title="2 – Poor">&#9733;</label>
+        <input type="radio" id="s1" name="rating" value="1" />
+        <label for="s1" title="1 – Terrible">&#9733;</label>
+      </div>
+
+      <label class="field-label" for="comment">Comments</label>
+      <textarea id="comment" placeholder="Tell us what you think..."></textarea>
+
+      <button type="submit">Submit Feedback</button>
+    </form>
+
+    <div id="thankyou">
+      <div class="ty-icon">&#127881;</div>
+      <h3>Thank you!</h3>
+      <div class="ty-rating" id="ty-stars"></div>
+      <p id="ty-comment"></p>
+    </div>
+
+  </div>
+
+  <!--
+    The App class handles the postMessage handshake with the MCP host (MCP Inspector, Claude Desktop, etc.).
+    It's loaded from our Express server. Without this, the host's ui/initialize request is never answered
+    and the Apps tab shows nothing.
+  -->
+  <script type="module">
+    import { App } from 'http://localhost:3001/ext-apps.js';
+
+    // Register handlers BEFORE connect() — the host may send toolresult immediately on init
+    const app = new App({ name: 'Feedback Form', version: '1.0.0' });
+
+    app.ontoolresult = (result) => {
+      // Host pushes the tool result that opened this app — log it for learning
+      console.log('[MCP App] Tool result received from host:', result);
+    };
+
+    // Establishes the ui/initialize handshake with the host
+    await app.connect();
+
+    // Handle form submission
+    document.getElementById('feedback-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const ratingInput = document.querySelector('input[name="rating"]:checked');
+      const rating      = ratingInput ? parseInt(ratingInput.value, 10) : null;
+      const comment     = document.getElementById('comment').value.trim();
+
+      // Show thank-you screen
+      this.style.display = 'none';
+      document.getElementById('thankyou').style.display = 'block';
+      document.getElementById('ty-stars').textContent   = rating ? '★'.repeat(rating) + '☆'.repeat(5 - rating) : '';
+      document.getElementById('ty-comment').textContent = comment ? `"${comment}"` : 'No comment provided.';
+
+      // Send feedback data back to the LLM context via the MCP host
+      try {
+        await app.updateModelContext({
+          structuredContent: { feedbackRating: rating, feedbackComment: comment },
+          content: [{ type: 'text', text: `User submitted feedback: ${rating}/5 stars. "${comment}"` }],
+        });
+      } catch (err) {
+        console.log('[MCP App] updateModelContext not supported by this host:', err.message);
+      }
+    });
+  </script>
+</body>
+</html>
